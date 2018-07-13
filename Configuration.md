@@ -151,13 +151,136 @@ room-assistant:
     BLE_MINOR_MASK: '0xFFFF'
 ```
 
+**Example Home Assistant Configuration**
+
+```yaml
+sensor:
+  - platform: mqtt_room
+    device_id: exampleuuid-major-minor
+    away_timeout: 30
+    name: 'Example iBeacon'
+```
+
 ### GPIO
 
-tbd
+**Service ID:** gpio
+
+The GPIO component monitors changes on the GPIO pins of Linux boards like the Raspberry Pi, C.H.I.P. or BeagleBone. Using this component you could for example integrate DIY motion sensors in all of your rooms. You can define multiple pins to be monitored.
+
+The user running room-assistant needs to have access to the pins. In Raspbian this is granted by adding the user to the `gpio` group:
+
+```bash
+sudo adduser $USER gpio
+```
+
+| **Variable** | **Data type** | **Default** | **Explanation**                                            |
+|--------------|---------------|-------------|------------------------------------------------------------|
+| channel      | string        |             | Channel that the updates will be posted in                 |
+| pin          | int           |             | BCM PIN number of your board which you want to monitor     |
+| retain       | boolean       | `false`     | Whether the last dataset should stay pinned on MQTT or not |
+
+**Example local.json**
+
+```json
+{
+  "gpio": [
+    {
+      "channel": "example-sensor",
+      "pin": 4,
+      "retain": true
+    }
+  ]
+}
+```
+
+**Example docker-compose.yml**
+
+```yaml
+room-assistant:
+  environment:
+    GPIO: >
+      [
+        {
+          "channel": "example-sensor",
+          "pin": 4,
+          "retain": true
+        },
+      ]
+```
+
+**Example Home Assistant Configuration**
+
+```yaml
+binary_sensor:
+  - platform: mqtt
+    state_topic: 'example-sensor/example-room'
+    name: 'Example Sensor'
+    payload_on: 1
+    payload_off: 0
+    device_class: 'motion'
+    value_template: '{{ value_json.value }}'
+```
 
 ### Shell
 
-tbd
+**Service ID:** shell
+
+The shell service executes any given shell command on a schedule and publishes the parsed stdout output. You can define multiple commands to be run.
+
+| **Variable** | **Data type** | **Default** | **Explanation**                                                                                      |
+|--------------|---------------|-------------|------------------------------------------------------------------------------------------------------|
+| channel      | string        |             | Channel that the updates will be posted in                                                           |
+| command      | string        |             | Shell command to be executed                                                                         |
+| cron         | cron pattern  |             | [Cron pattern](https://crontab.guru) with up to 6 `*`, max frequency of once per second              |
+| regexp       | regex pattern | `(.*)`      | [Javascript Regex pattern](https://regex101.com) which matches the desired output in the first group |
+| number       | boolean       | `false`     | Whether the output should be converted to a number or not                                            |
+| retain       | boolean       | `false`     | Whether the last dataset should stay pinned on MQTT or not                                           |
+
+**Example local.json**
+
+```json
+{
+  "shell": [
+    {
+      "channel": "example-script",
+      "command": "echo abc",
+      "cron": "*/30 * * * * *",
+      "regexp": "(.*)",
+      "number": false,
+      "retain": true
+    }
+  ]
+}
+```
+
+**Example docker-compose.yml**
+
+```yaml
+room-assistant:
+  environment:
+    SHELL: >
+      [
+        {
+          "channel": "example-script",
+          "command": "echo abc",
+          "cron": "*/30 * * * * *",
+          "regexp": "(.*)",
+          "number": false,
+          "retain": true
+        },
+      ]
+```
+
+**Example Home Assistant Configuration**
+
+```yaml
+sensor:
+  - platform: mqtt
+    state_topic: 'example-script/example-room'
+    name: 'Example Script'
+    unit_of_measurement: 'example unit'
+    value_template: '{{ value_json.value }}'
+```
 
 ### Prometheus
 
@@ -165,7 +288,7 @@ tbd
 
 **Requires:** api
 
-The [Prometheus](https://prometheus.io) lets you monitor room-assistant easily. Currently only generic Node process statistics are published, this is however intended to be extended at some point.
+The [Prometheus](https://prometheus.io) service lets you monitor room-assistant easily. Currently only generic Node process statistics are published, this is however intended to be extended at some point.
 
 To configure your Prometheus installation to grab the data you can add the following to its configuration:
 
