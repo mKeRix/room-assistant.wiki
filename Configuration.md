@@ -13,7 +13,7 @@ All options are stored within these configuration files. They are sorted by comp
 
 ### Environment variables
 
-You can also use environment variables to configure room-assistant, which would be a good choice for Docker containers. The variables are named similar to the JSON structure of the filesystem configuration, e.g. `MQTT_USERNAME`. The names and required values are also listed below.
+You can also use environment variables to configure room-assistant, which would be a good choice for Docker containers. The variables are named similar to the JSON structure of the filesystem configuration, e.g. `MQTT_USERNAME`. The names and required values are listed in the examples below.
 
 ## Settings
 
@@ -21,18 +21,27 @@ You can also use environment variables to configure room-assistant, which would 
 
 The general options can be found at the root of the configuration object. They configure the overall behavior of the application. 
 
-| **Filesystem** | **Environment** | **Data type**                                         | **Default**    | **Explanation**                                                                         |
-|----------------|-----------------|-------------------------------------------------------|----------------|-----------------------------------------------------------------------------------------|
-| services       | SERVICES        | Filesystem: array Environment: comma-separated string | `[]`           | List of the components to be loaded, service IDs to enter here can be found below       |
-| room           | ROOM            | string                                                | `default-room` | Room name of this instance, which will be used by Home Assistant to categorize the data |
+| **Variable** | **Data type** | **Default**    | **Explanation**                                                                         |
+|--------------|---------------|----------------|-----------------------------------------------------------------------------------------|
+| services     | array         | `[]`           | List of the components to be loaded, service IDs to enter here can be found below       |
+| room         | string        | `default-room` | Room name of this instance, which will be used by Home Assistant to categorize the data |
 
-**Example**
+**Example local.json**
 
 ```json
 {
   "services": ["mqtt", "ble", "shell"],
   "room": "example-room"
 }
+```
+
+**Example docker-compose.yml**
+
+```yaml
+room-assistant:
+  environment:
+    SERVICES: 'mqtt,ble,shell'
+    ROOM: 'example-room'
 ```
 
 ### Console
@@ -49,14 +58,14 @@ The MQTT service publishes the data to an MQTT instance, where it can be found b
 
 It is recommended, but not required, to create a new user for each room/instance.
 
-| **Filesystem**     | **Environment**          | **Data type** | **Default**        | **Explanation**                                                                                                    |
-|--------------------|--------------------------|---------------|--------------------|--------------------------------------------------------------------------------------------------------------------|
-| url                | MQTT_URL                 | URL           | `mqtt://localhost` | URL of your MQTT server, starting with one of the following protocols: mqtt, mqtts, tcp, tls, ws, wss              |
-| username           | MQTT_USERNAME            | string        |                    | Login username                                                                                                     |
-| password           | MQTT_PASSWORD            | string        |                    | Login password                                                                                                     |
-| rejectUnauthorized | MQTT_REJECT_UNAUTHORIZED | boolean       | `true`             | Whether certificates should be checked for secure connections - set to `false` when using self-signed certificates |
+| **Variable**       | **Data type** | **Default**        | **Explanation**                                                                                                    |
+|--------------------|---------------|--------------------|--------------------------------------------------------------------------------------------------------------------|
+| url                | URL           | `mqtt://localhost` | URL of your MQTT server, starting with one of the following protocols: mqtt, mqtts, tcp, tls, ws, wss              |
+| username           | string        |                    | Login username                                                                                                     |
+| password           | string        |                    | Login password                                                                                                     |
+| rejectUnauthorized | boolean       | `true`             | Whether certificates should be checked for secure connections - set to `false` when using self-signed certificates |
 
-**Example**
+**Example local.json**
 
 ```json
 {
@@ -67,6 +76,17 @@ It is recommended, but not required, to create a new user for each room/instance
     "rejectUnauthorized": true
   }
 }
+```
+
+**Example docker-compose.yml**
+
+```yaml
+room-assistant:
+  environment:
+    MQTT_URL: 'mqtt://mqtt'
+    MQTT_USERNAME: 'exampleuser'
+    MQTT_PASSWORD: 'securepass'
+    MQTT_REJECT_UNAUTHORIZED: true
 ```
 
 ### Bluetooth Low Energy / iBeacon
@@ -85,19 +105,19 @@ To run room-assistant without root/sudo you need to give node Bluetooth scanning
 sudo setcap cap_net_raw+eip $(eval readlink -f `which node`)
 ```
 
-| **Filesystem**  | **Environment**      | **Data type** | **Default**     | **Explanation**                                                                                                                                                       |
-|-----------------|----------------------|---------------|-----------------|-----------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| channel         | BLE_CHANNEL          | string        | `room_presence` | Channel that beacon data of all rooms is collected in                                                                                                                 |
-| useAddress      | BLE_USE_ADDRESS      | boolean       | `false`         | Publish Bluetooth MAC address instead of UUID if found, may be useful if the UUID is observed to be inconsistent                                                      |
-| whitelist       | BLE_WHITELIST        | array         | `[]`            | Whitelist of Bluetooth IDs/MACs which may be published, an empty list disabled this mechanism and lets all data be published                                          |
-| maxDistance     | BLE_MAX_DISTANCE     | float         | `0`             | Maximum estimated (not smoothed) distance in meters which may be published                                                                                            |
-| updateFrequency | BLE_UPDATE_FREQUENCY | int           | `0`             | Seconds that the service should wait between publishing found events for each device, `0` disables the throttling                                                     |
-| processIBeacon  | BLE_PROCESS_IBEACON  | boolean       | `true`          | Process additionally iBeacon data if available, affects ID and distance estimation                                                                                    |
-| onlyIBeacon     | BLE_ONLY_IBEACON     | boolean       | `false`         | Only allow iBeacons to be published                                                                                                                                   |
-| majorMask       | BLE_MAJOR_MASK       | hex           | `0xFFFF`        | Filter out bits of the major id to make dynamic values with encoded information consistent for filtering, see [#20](https://github.com/mKeRix/room-assistant/pull/20) |
-| minorMask       | BLE_MINOR_MASK       | hex           | `0xFFFF`        | Filter out bits of the minor id to make dynamic values with encoded information consistent for filtering, see [#20](https://github.com/mKeRix/room-assistant/pull/20) |
+| **Variable**    | **Data type** | **Default**     | **Explanation**                                                                                                                                                       |
+|-----------------|---------------|-----------------|-----------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| channel         | string        | `room_presence` | Channel that beacon data of all rooms is collected in                                                                                                                 |
+| useAddress      | boolean       | `false`         | Publish Bluetooth MAC address instead of UUID if found, may be useful if the UUID is observed to be inconsistent                                                      |
+| whitelist       | array         | `[]`            | Whitelist of Bluetooth IDs/MACs which may be published, an empty list disabled this mechanism and lets all data be published                                          |
+| maxDistance     | float         | `0`             | Maximum estimated (not smoothed) distance in meters which may be published                                                                                            |
+| updateFrequency | int           | `0`             | Seconds that the service should wait between publishing found events for each device, `0` disables the throttling                                                     |
+| processIBeacon  | boolean       | `true`          | Process additionally iBeacon data if available, affects ID and distance estimation                                                                                    |
+| onlyIBeacon     | boolean       | `false`         | Only allow iBeacons to be published                                                                                                                                   |
+| majorMask       | hex           | `0xFFFF`        | Filter out bits of the major id to make dynamic values with encoded information consistent for filtering, see [#20](https://github.com/mKeRix/room-assistant/pull/20) |
+| minorMask       | hex           | `0xFFFF`        | Filter out bits of the minor id to make dynamic values with encoded information consistent for filtering, see [#20](https://github.com/mKeRix/room-assistant/pull/20) |
 
-**Example**
+**Example local.json**
 
 ```json
 {
@@ -113,6 +133,22 @@ sudo setcap cap_net_raw+eip $(eval readlink -f `which node`)
     "minorMask": "0xFFFF"
   }
 }
+```
+
+**Example docker-compose.yml**
+
+```yaml
+room-assistant:
+  environment:
+    BLE_CHANNEL: 'room_presence'
+    BLE_USE_ADDRESS: false
+    BLE_WHITELIST: '["id1", "id2"]'
+    BLE_MAX_DISTANCE: 10
+    BLE_UPDATE_FREQUENCY: 0
+    BLE_PROCESS_IBEACON: true
+    BLE_ONLY_IBEACON: false
+    BLE_MAJOR_MASK: '0xFFFF'
+    BLE_MINOR_MASK: '0xFFFF'
 ```
 
 ### GPIO
@@ -148,11 +184,11 @@ scrape_configs:
 
 The API gateway publishes some room-assistant data to the web via HTTP and is only a supporting component, which is e.g. needed by the Prometheus service.
 
-| **Filesystem** | **Environment** | **Data type** | **Default** | **Explanation**                           |
-|----------------|-----------------|---------------|-------------|-------------------------------------------|
-| port           | API_PORT        | port          | `3000`      | Port that the HTTP server is listening on |
+| **Variable** | **Data type** | **Default** | **Explanation**                           |
+|--------------|---------------|-------------|-------------------------------------------|
+| port         | port          | `3000`      | Port that the HTTP server is listening on |
 
-**Example**
+**Example local.json**
 
 ```json
 {
@@ -160,4 +196,12 @@ The API gateway publishes some room-assistant data to the web via HTTP and is on
     "port": "3000"
   }
 }
+```
+
+**Example docker-compose.yml**
+
+```yaml
+room-assistant:
+  environment:
+    API_PORT: 3000
 ```
