@@ -142,7 +142,7 @@ To use this service in a Docker container you have to run it in `host` network m
 
 ```yaml
 room-assistant:
-  net: host
+  network_mode: host
   environment:
     BLE_CHANNEL: 'room_presence'
     BLE_USE_ADDRESS: false
