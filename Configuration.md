@@ -206,7 +206,7 @@ room-assistant:
   volumes:
     - /sys:/sys
   environment:
-    GPIO: >
+    GPIO_PINS: >
       [
         {
           "channel": "example-sensor",
@@ -266,7 +266,7 @@ The shell service executes any given shell command on a schedule and publishes t
 ```yaml
 room-assistant:
   environment:
-    SHELL: >
+    SHELL_COMMANDS: >
       [
         {
           "channel": "example-script",
