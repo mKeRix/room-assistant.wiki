@@ -13,7 +13,8 @@ All options are stored within these configuration files. They are sorted by comp
 
 ### Environment variables
 
-You can also use environment variables to configure room-assistant, which would be a good choice for Docker containers. The variables are named similar to the JSON structure of the filesystem configuration, e.g. `MQTT_USERNAME`. The names and required values are listed in the examples below.
+You can also use environment variables to configure room-assistant, which would be a good choice for Docker containers. The variables are named similar to the JSON structure of the filesystem configuration, e.g. `MQTT_USERNAME`. The names and required values are listed in the examples below. 
+Alternatively you may also provide a complete configuration JSON in the `NODE_CONFIG` variable.
 
 ## Settings
 
@@ -105,6 +106,8 @@ To run room-assistant without root/sudo you need to give node Bluetooth scanning
 sudo setcap cap_net_raw+eip $(eval readlink -f `which node`)
 ```
 
+To use this service in a Docker container you have to run it in `host` network mode as shown in the example docker-compose.yml.
+
 | **Variable**    | **Data type** | **Default**     | **Explanation**                                                                                                                                                       |
 |-----------------|---------------|-----------------|-----------------------------------------------------------------------------------------------------------------------------------------------------------------------|
 | channel         | string        | `room_presence` | Channel that beacon data of all rooms is collected in                                                                                                                 |
@@ -139,6 +142,7 @@ sudo setcap cap_net_raw+eip $(eval readlink -f `which node`)
 
 ```yaml
 room-assistant:
+  net: host
   environment:
     BLE_CHANNEL: 'room_presence'
     BLE_USE_ADDRESS: false
@@ -173,6 +177,8 @@ The user running room-assistant needs to have access to the pins. In Raspbian th
 sudo adduser $USER gpio
 ```
 
+Under Docker you need to map your `/sys` directory into the container as shown in the example down below.
+
 | **Variable** | **Data type** | **Default** | **Explanation**                                            |
 |--------------|---------------|-------------|------------------------------------------------------------|
 | channel      | string        |             | Channel that the updates will be posted in                 |
@@ -197,6 +203,8 @@ sudo adduser $USER gpio
 
 ```yaml
 room-assistant:
+  volumes:
+    - /sys:/sys
   environment:
     GPIO: >
       [
@@ -204,7 +212,7 @@ room-assistant:
           "channel": "example-sensor",
           "pin": 4,
           "retain": true
-        },
+        }
       ]
 ```
 
@@ -267,7 +275,7 @@ room-assistant:
           "regexp": "(.*)",
           "number": false,
           "retain": true
-        },
+        }
       ]
 ```
 
@@ -325,6 +333,8 @@ The API gateway publishes some room-assistant data to the web via HTTP and is on
 
 ```yaml
 room-assistant:
+  ports:
+    - '3000:3000'
   environment:
     API_PORT: 3000
 ```
