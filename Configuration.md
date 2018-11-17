@@ -358,37 +358,18 @@ sensor:
 
 **Service ID:** prometheus
 
-**Requires:** api
-
 The [Prometheus](https://prometheus.io) service lets you monitor room-assistant easily. Currently only generic Node process statistics are published, this is however intended to be extended at some point.
 
-To configure your Prometheus installation to grab the data you can add the following to its configuration:
-
-```yaml
-scrape_configs:
-  - job_name: 'RoomAssistant'
-    static_configs:
-      - targets:
-        - '192.168.10.100:3000'
-        - '192.168.10.101:3000'
-```
-
-### API Gateway
-
-**Service ID:** api
-
-The API gateway publishes some room-assistant data to the web via HTTP and is only a supporting component, which is e.g. needed by the Prometheus service.
-
-| **Variable** | **Data type** | **Default** | **Explanation**                           |
-|--------------|---------------|-------------|-------------------------------------------|
-| port         | port          | `3000`      | Port that the HTTP server is listening on |
+| **Variable** | **Data type** | **Default** | **Explanation**                             |
+|--------------|---------------|-------------|---------------------------------------------|
+| port         | port          | `3030`      | Port that the metrics server will listen on |
 
 **Example local.json**
 
 ```json
 {
   "api": {
-    "port": "3000"
+    "port": "3030"
   }
 }
 ```
@@ -398,7 +379,20 @@ The API gateway publishes some room-assistant data to the web via HTTP and is on
 ```yaml
 room-assistant:
   ports:
-    - '3000:3000'
+    - '3030:3030'
   environment:
-    API_PORT: 3000
+    PROMETHEUS_PORT: 3030
+```
+
+**Example Prometheus Configuration**
+
+To configure your Prometheus installation to grab the data you can add the following to its configuration:
+¡
+```yaml
+scrape_configs:
+  - job_name: 'RoomAssistant'
+    static_configs:
+      - targets:
+        - '192.168.10.100:3030'
+        - '192.168.10.101:3030'
 ```
