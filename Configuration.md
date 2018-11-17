@@ -165,6 +165,70 @@ sensor:
     name: 'Example iBeacon'
 ```
 
+### Omron D6T Sensors
+
+**Service ID:** d6t
+
+_This component does not work on Raspberry Pi devices! You need to use a board that properly implements the I2C Repeated Start function, for example BeagleBone devices. If you want to use this on HassIO please open a ticket._
+
+_Also note that the D6T-8L-09 is not yet supported._
+
+The [Omron D6T](https://omronfs.omron.com/en_US/ecb/products/pdf/en-d6t.pdf) line of sensors measures thermal data in front of its lens and can be used to detect human presence, even when stationary.
+
+Try adapting the threshold value to get optimal results for your room. You can set `onlyChanges` to `false` for testing, so that you can see all raw data from the sensor. From that you can infer a sensible value.
+
+| **Variable** | **Data type** | **Default**  | **Explanation**                                                                                                    |
+|--------------|---------------|--------------|--------------------------------------------------------------------------------------------------------------------|
+| channel      | string        | `d6t`        | Channel that the updates will be posted in                                                                         |
+| type         | string        | `D6T_44L_06` | D6T model type of your sensor, has to be one of the following: `D6T_44L_06`, `D6T_8L_06`, `D6T_1A_01`, `D6T_1A_02` |
+| interval     | int           | `500`        | Interval in milliseconds that the sensor will be checked at                                                        |
+| threshold    | float         | `21`         | Temperature threshold in degrees Celsius after which the room is considered occupied                               |
+| onlyChanges  | boolean       | `true`       | Whether the sensor data should only be sent on a change of presence or every time                                  |
+| retain       | boolean       | `true`       | Whether the last dataset should stay pinned on MQTT or not                                                         |
+
+**Example local.json**
+
+```json
+{
+  "d6t": {
+    "channel": "d6t",
+    "type": "D6T_44L_06",
+    "interval": 500,
+    "threshold": 20.5,
+    "onlyChanges": true,
+    "retain": true
+  }
+}
+```
+
+**Example docker-compose.yml**
+
+```yaml
+room-assistant:
+  devices:
+    - /dev/i2c-0:/dev/i2c-0
+  environment:
+    D6T_CHANNEL: d6t
+    D6T_TYPE: D6T_44L_06
+    D6T_INTERVAL: 500
+    D6T_THRESHOLD: 20.5
+    D6T_ONLY_CHANGES: true
+    D6T_RETAIN: true
+```
+
+**Example Home Assistant Configuration**
+
+```yaml
+binary_sensor:
+  - platform: mqtt
+    state_topic: 'd6t/example-room'
+    name: 'Example D6T'
+    payload_on: 1
+    payload_off: 0
+    device_class: 'motion'
+    value_template: '{{ value_json.value }}'
+```
+
 ### GPIO
 
 **Service ID:** gpio
