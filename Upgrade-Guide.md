@@ -2,7 +2,9 @@ This wiki page serves as an upgrade guide between major room-assistant versions.
 
 ## 1.0.x to 1.1.x
 
-This upgrade only needs you to change something if you used the prometheus service before. It has been updated to use a new, framework-native solution.
+Run `npm install` to get the latest versions of the dependencies.
+
+If you used the prometheus service before you need to update your configuration. It has been updated to use a new, framework-native solution.
 
 The api service is not needed anymore and was removed. You should remove it from your configured list of services as well. Furthermore you need to rename the `api` setting in JSON to `prometheus`. If you use Docker you need to rename the `API_PORT` environment variable to `PROMETHEUS_PORT`. Note that the default port changed to `3030`, as documented [here](https://github.com/mKeRix/room-assistant/wiki/Configuration#prometheus).
 
