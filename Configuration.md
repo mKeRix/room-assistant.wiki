@@ -120,17 +120,19 @@ sudo setcap cap_net_raw+eip $(eval readlink -f `which node`)
 
 To use this service in a Docker container you have to run it in `host` network mode as shown in the example docker-compose.yml.
 
-| **Variable**    | **Data type** | **Default**     | **Explanation**                                                                                                                                                       |
-|-----------------|---------------|-----------------|-----------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| channel         | string        | `room_presence` | Channel that beacon data of all rooms is collected in                                                                                                                 |
-| useAddress      | boolean       | `false`         | Publish Bluetooth MAC address instead of UUID if found, may be useful if the UUID is observed to be inconsistent                                                      |
-| whitelist       | array         | `[]`            | Whitelist of Bluetooth IDs/MACs which may be published, an empty list disabled this mechanism and lets all data be published                                          |
-| maxDistance     | float         | `0`             | Maximum estimated (not smoothed) distance in meters which may be published                                                                                            |
-| updateFrequency | int           | `0`             | Seconds that the service should wait between publishing found events for each device, `0` disables the throttling                                                     |
-| processIBeacon  | boolean       | `true`          | Process additionally iBeacon data if available, affects ID and distance estimation                                                                                    |
-| onlyIBeacon     | boolean       | `false`         | Only allow iBeacons to be published                                                                                                                                   |
-| majorMask       | hex           | `0xFFFF`        | Filter out bits of the major id to make dynamic values with encoded information consistent for filtering, see [#20](https://github.com/mKeRix/room-assistant/pull/20) |
-| minorMask       | hex           | `0xFFFF`        | Filter out bits of the minor id to make dynamic values with encoded information consistent for filtering, see [#20](https://github.com/mKeRix/room-assistant/pull/20) |
+| **Variable**    | **Data type** | **Default**     | **Explanation**                                                                                                                                                                                                 |
+|-----------------|---------------|-----------------|-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| channel         | string        | `room_presence` | Channel that beacon data of all rooms is collected in                                                                                                                                                           |
+| useAddress      | boolean       | `false`         | Publish Bluetooth MAC address instead of UUID if found, may be useful if the UUID is observed to be inconsistent                                                                                                |
+| whitelist       | array         | `[]`            | Whitelist of Bluetooth IDs/MACs which may be published, an empty list disabled this mechanism and lets all data be published                                                                                    |
+| whitelistRegex  | boolean       | `false`         | Whether the whitelist should be considered as regex patterns or not                                                                                                                                             |
+| txPowerOverride | object        | `{}`            | [Measured power](https://community.estimote.com/hc/en-us/articles/201636913-What-are-Broadcasting-Power-RSSI-and-other-characteristics-of-a-beacon-s-signal-) to be used for distance calculation of a given ID |
+| maxDistance     | float         | `0`             | Maximum estimated (not smoothed) distance in meters which may be published                                                                                                                                      |
+| updateFrequency | int           | `0`             | Seconds that the service should wait between publishing found events for each device, `0` disables the throttling                                                                                               |
+| processIBeacon  | boolean       | `true`          | Process additionally iBeacon data if available, affects ID and distance estimation                                                                                                                              |
+| onlyIBeacon     | boolean       | `false`         | Only allow iBeacons to be published                                                                                                                                                                             |
+| majorMask       | hex           | `0xFFFF`        | Filter out bits of the major id to make dynamic values with encoded information consistent for filtering, see [#20](https://github.com/mKeRix/room-assistant/pull/20)                                           |
+| minorMask       | hex           | `0xFFFF`        | Filter out bits of the minor id to make dynamic values with encoded information consistent for filtering, see [#20](https://github.com/mKeRix/room-assistant/pull/20)                                           |
 
 **Example local.json**
 
@@ -140,6 +142,8 @@ To use this service in a Docker container you have to run it in `host` network m
     "channel": "room_presence",
     "useAddress": false,
     "whitelist": ["bttagid1", "ibeaconid-major-minor"],
+    "whitelistRegex": false,
+    "txPowerOverride": { "bttagid1": -80 },
     "maxDistance": 10,
     "updateFrequency": 0,
     "processIBeacon": true,
@@ -158,7 +162,9 @@ room-assistant:
   environment:
     BLE_CHANNEL: 'room_presence'
     BLE_USE_ADDRESS: false
-    BLE_WHITELIST: '["id1", "id2"]'
+    BLE_WHITELIST: '["id1", "id2", "tag-[1-9]"]'
+    BLE_WHITELIST_REGEX: true
+    BLE_TX_POWER_OVERRIDE: '{ "tag-2": -59 }'
     BLE_MAX_DISTANCE: 10
     BLE_UPDATE_FREQUENCY: 0
     BLE_PROCESS_IBEACON: true
