@@ -20,19 +20,21 @@ Alternatively you may also provide a complete configuration JSON in the `NODE_CO
 
 ### General
 
-The general options can be found at the root of the configuration object. They configure the overall behavior of the application. 
+The general options can be found at the root of the configuration object. They configure the overall behavior of the application.
 
-| **Variable** | **Data type** | **Default**    | **Explanation**                                                                         |
-|--------------|---------------|----------------|-----------------------------------------------------------------------------------------|
-| services     | array         | `[]`           | List of the components to be loaded, service IDs to enter here can be found below       |
-| room         | string        | `default-room` | Room name of this instance, which will be used by Home Assistant to categorize the data |
+| **Variable**  | **Data type** | **Default**    | **Explanation**                                                                                                           |
+|---------------|---------------|----------------|---------------------------------------------------------------------------------------------------------------------------|
+| services      | array         | `[]`           | List of the components to be loaded, service IDs to enter here can be found below                                         |
+| room          | string        | `default-room` | Room name of this instance, which will be used by Home Assistant to categorize the data                                   |
+| autoDiscovery | boolean       | `true`         | Whether [auto discovery](https://www.home-assistant.io/docs/mqtt/discovery/) data should be sent to Home Assistant or not |
 
 **Example local.json**
 
 ```json
 {
   "services": ["mqtt", "ble", "shell"],
-  "room": "example-room"
+  "room": "example-room",
+  "autoDiscovery": true
 }
 ```
 
@@ -43,6 +45,16 @@ room-assistant:
   environment:
     SERVICES: 'mqtt,ble,shell'
     ROOM: 'example-room'
+    AUTO_DISCOVERY: true
+```
+
+**Example Home Assistant Configuration**
+
+To use auto discovery you need to also turn it on in the Home Assistant configuration.
+
+```yaml
+mqtt:
+  discovery: true
 ```
 
 ### Console
@@ -177,14 +189,16 @@ The [Omron D6T](https://omronfs.omron.com/en_US/ecb/products/pdf/en-d6t.pdf) lin
 
 Try adapting the threshold value to get optimal results for your room. You can set `onlyChanges` to `false` for testing, so that you can see all raw data from the sensor. From that you can infer a sensible value.
 
-| **Variable** | **Data type** | **Default**  | **Explanation**                                                                                                    |
-|--------------|---------------|--------------|--------------------------------------------------------------------------------------------------------------------|
-| channel      | string        | `d6t`        | Channel that the updates will be posted in                                                                         |
-| type         | string        | `D6T_44L_06` | D6T model type of your sensor, has to be one of the following: `D6T_44L_06`, `D6T_8L_06`, `D6T_1A_01`, `D6T_1A_02` |
-| interval     | int           | `500`        | Interval in milliseconds that the sensor will be checked at                                                        |
-| threshold    | float         | `21`         | Temperature threshold in degrees Celsius after which the room is considered occupied                               |
-| onlyChanges  | boolean       | `true`       | Whether the sensor data should only be sent on a change of presence or every time                                  |
-| retain       | boolean       | `true`       | Whether the last dataset should stay pinned on MQTT or not                                                         |
+| **Variable**    | **Data type** | **Default**     | **Explanation**                                                                                                    |
+|-----------------|---------------|-----------------|--------------------------------------------------------------------------------------------------------------------|
+| channel         | string        | `d6t`           | Channel that the updates will be posted in                                                                         |
+| type            | string        | `D6T_44L_06`    | D6T model type of your sensor, has to be one of the following: `D6T_44L_06`, `D6T_8L_06`, `D6T_1A_01`, `D6T_1A_02` |
+| interval        | int           | `500`           | Interval in milliseconds that the sensor will be checked at                                                        |
+| threshold       | float         | `21`            | Temperature threshold in degrees Celsius after which the room is considered occupied                               |
+| onlyChanges     | boolean       | `true`          | Whether the sensor data should only be sent on a change of presence or every time                                  |
+| retain          | boolean       | `true`          | Whether the last dataset should stay pinned on MQTT or not                                                         |
+| discoveryType   | string        | `binary_sensor` | Home Assistant sensor type                                                                                         |
+| discoveryConfig | object        | `{ ... }`       | Home Assistant configuration for the sensor without `platform` and `state_topic`                                   |
 
 **Example local.json**
 
@@ -196,7 +210,15 @@ Try adapting the threshold value to get optimal results for your room. You can s
     "interval": 500,
     "threshold": 20.5,
     "onlyChanges": true,
-    "retain": true
+    "retain": true,
+    "discoveryType": "binary_sensor",
+    "discoveryConfig": {
+      "name": "D6T Default",
+      "payload_on": true,
+      "payload_off": false,
+      "device_class": "motion",
+      "value_template": "{{ value_json.value }}"
+    }
   }
 }
 ```
@@ -214,17 +236,28 @@ room-assistant:
     D6T_THRESHOLD: 20.5
     D6T_ONLY_CHANGES: true
     D6T_RETAIN: true
+    D6T_DISCOVERY_TYPE: binary_sensor
+    D6T_DISCOVERY_CONFIG: >
+      {
+        "name": "D6T Default",
+        "payload_on": true,
+        "payload_off": false,
+        "device_class": "motion",
+        "value_template": "{{ value_json.value }}"
+      }
 ```
 
 **Example Home Assistant Configuration**
+
+Only needed if auto discovery is off.
 
 ```yaml
 binary_sensor:
   - platform: mqtt
     state_topic: 'd6t/example-room'
     name: 'Example D6T'
-    payload_on: 1
-    payload_off: 0
+    payload_on: true
+    payload_off: false
     device_class: 'motion'
     value_template: '{{ value_json.value }}'
 ```
@@ -243,11 +276,13 @@ sudo adduser $USER gpio
 
 Under Docker you need to map your `/sys` directory into the container as shown in the example down below.
 
-| **Variable** | **Data type** | **Default** | **Explanation**                                            |
-|--------------|---------------|-------------|------------------------------------------------------------|
-| channel      | string        |             | Channel that the updates will be posted in                 |
-| pin          | int           |             | BCM PIN number of your board which you want to monitor     |
-| retain       | boolean       | `false`     | Whether the last dataset should stay pinned on MQTT or not |
+| **Variable**    | **Data type** | **Default** | **Explanation**                                                                  |
+|-----------------|---------------|-------------|----------------------------------------------------------------------------------|
+| channel         | string        |             | Channel that the updates will be posted in                                       |
+| pin             | int           |             | BCM PIN number of your board which you want to monitor                           |
+| retain          | boolean       | `false`     | Whether the last dataset should stay pinned on MQTT or not                       |
+| discoveryType   | string        |             | Home Assistant sensor type                                                       |
+| discoveryConfig | object        |             | Home Assistant configuration for the sensor without `platform` and `state_topic` |
 
 **Example local.json**
 
@@ -257,7 +292,15 @@ Under Docker you need to map your `/sys` directory into the container as shown i
     {
       "channel": "example-sensor",
       "pin": 4,
-      "retain": true
+      "retain": true,
+      "discoveryType": "binary_sensor",
+      "discoveryConfig": {
+        "name": "Motion Sensor",
+        "payload_on": 1,
+        "payload_off": 0,
+        "device_class": "motion",
+        "value_template": "{{ value_json.value }}"
+      }
     }
   ]
 }
@@ -275,12 +318,22 @@ room-assistant:
         {
           "channel": "example-sensor",
           "pin": 4,
-          "retain": true
+          "retain": true,
+          "discoveryType": "binary_sensor",
+          "discoveryConfig": {
+            "name": "Motion Sensor",
+            "payload_on": 1,
+            "payload_off": 0,
+            "device_class": "motion",
+            "value_template": "{{ value_json.value }}"
+          }
         }
       ]
 ```
 
 **Example Home Assistant Configuration**
+
+Only needed if auto discovery is off.
 
 ```yaml
 binary_sensor:
@@ -299,14 +352,16 @@ binary_sensor:
 
 The shell service executes any given shell command on a schedule and publishes the parsed stdout output. You can define multiple commands to be run.
 
-| **Variable** | **Data type** | **Default** | **Explanation**                                                                                      |
-|--------------|---------------|-------------|------------------------------------------------------------------------------------------------------|
-| channel      | string        |             | Channel that the updates will be posted in                                                           |
-| command      | string        |             | Shell command to be executed                                                                         |
-| cron         | cron pattern  |             | [Cron pattern](https://crontab.guru) with up to 6 `*`, max frequency of once per second              |
-| regexp       | regex pattern | `(.*)`      | [Javascript Regex pattern](https://regex101.com) which matches the desired output in the first group |
-| number       | boolean       | `false`     | Whether the output should be converted to a number or not                                            |
-| retain       | boolean       | `false`     | Whether the last dataset should stay pinned on MQTT or not                                           |
+| **Variable**    | **Data type** | **Default** | **Explanation**                                                                                      |
+|-----------------|---------------|-------------|------------------------------------------------------------------------------------------------------|
+| channel         | string        |             | Channel that the updates will be posted in                                                           |
+| command         | string        |             | Shell command to be executed                                                                         |
+| cron            | cron pattern  |             | [Cron pattern](https://crontab.guru) with up to 6 `*`, max frequency of once per second              |
+| regexp          | regex pattern | `(.*)`      | [Javascript Regex pattern](https://regex101.com) which matches the desired output in the first group |
+| number          | boolean       | `false`     | Whether the output should be converted to a number or not                                            |
+| retain          | boolean       | `false`     | Whether the last dataset should stay pinned on MQTT or not                                           |
+| discoveryType   | string        |             | Home Assistant sensor type                                                                           |
+| discoveryConfig | object        |             | Home Assistant configuration for the sensor without `platform` and `state_topic`                     |
 
 **Example local.json**
 
@@ -319,7 +374,13 @@ The shell service executes any given shell command on a schedule and publishes t
       "cron": "*/30 * * * * *",
       "regexp": "(.*)",
       "number": false,
-      "retain": true
+      "retain": true,
+      "discoveryType": "sensor",
+      "discoveryConfig": {
+        "name": "Abc Sensor",
+        "unit_of_measurement": "unit",
+        "value_template": "{{ value_json.value }}"
+      }
     }
   ]
 }
@@ -338,12 +399,20 @@ room-assistant:
           "cron": "*/30 * * * * *",
           "regexp": "(.*)",
           "number": false,
-          "retain": true
+          "retain": true,
+          "discoveryType": "sensor",
+          "discoveryConfig": {
+            "name": "Abc Sensor",
+            "unit_of_measurement": "unit",
+            "value_template": "{{ value_json.value }}"
+          }
         }
       ]
 ```
 
 **Example Home Assistant Configuration**
+
+Only needed if auto discovery is off.
 
 ```yaml
 sensor:

@@ -4,7 +4,11 @@ This wiki page serves as an upgrade guide between major room-assistant versions.
 
 Run `npm install` to get the latest versions of the dependencies.
 
-If you used the prometheus service before you need to update your configuration. It has been updated to use a new, framework-native solution.
+**If you used the gpio or shell service:**
+
+In room-assistant 1.1.x we integrated the MQTT auto discovery feature and enabled it by default. Either restructure the configuration of your room-assistant AND Home Assistant instances to support this features, or add `"autoDiscovery": false` to the root of your configuration object. For Docker this means adding `AUTO_DISCOVERY: false` to your environment variables.
+
+**If you used the prometheus service:**
 
 The api service is not needed anymore and was removed. You should remove it from your configured list of services as well. Furthermore you need to rename the `api` setting in JSON to `prometheus`. If you use Docker you need to rename the `API_PORT` environment variable to `PROMETHEUS_PORT`. Note that the default port changed to `3030`, as documented [here](https://github.com/mKeRix/room-assistant/wiki/Configuration#prometheus).
 
