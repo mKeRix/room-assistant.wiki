@@ -6,7 +6,9 @@ Run `npm install` to get the latest versions of the dependencies.
 
 **If you used the gpio or shell service:**
 
-In room-assistant 1.1.x we integrated the MQTT auto discovery feature and enabled it by default. Either restructure the configuration of your room-assistant AND Home Assistant instances to support this features, or add `"autoDiscovery": false` to the root of your configuration object. For Docker this means adding `AUTO_DISCOVERY: false` to your environment variables.
+In room-assistant 1.1.x we integrated the MQTT auto discovery feature. If you do not want to use this you do not need to change anything.
+
+If you do, please restructure the configuration of your room-assistant AND Home Assistant instances to support this feature.
 
 **If you used the prometheus service:**
 
