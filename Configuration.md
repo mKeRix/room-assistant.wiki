@@ -443,7 +443,7 @@ The [Prometheus](https://prometheus.io) service lets you monitor room-assistant 
 
 ```json
 {
-  "api": {
+  "prometheus": {
     "port": "3030"
   }
 }
