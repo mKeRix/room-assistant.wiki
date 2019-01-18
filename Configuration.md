@@ -112,6 +112,8 @@ You can use any of the plenty different Bluetooth tag, smart armband or iBeacon 
 
 An estimated distance in meters is given back with each discovery, due to many influencing factors this is not an exact measurement however. iBeacons will generally see notably more accurate results. To avoid reporting too much noise this component smoothes distance data using a [Kalman filter](https://en.wikipedia.org/wiki/Kalman_filter).
 
+Make sure you have the additional Bluetooth packages installed as mentioned in the [requirements](https://github.com/mKeRix/room-assistant#requirements).
+
 To run room-assistant without root/sudo you need to give node Bluetooth scanning permissions on your system:
 
 ```bash
